@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:annotator:schema:annotation-document:v1",
+  "title": "AnnotationDocument",
+  "description": "All regions and groups annotated on one image. Coordinates are in image pixel space of the displayed (EXIF-oriented) image. Structural rules that JSON Schema cannot express are listed in README.md (S-1 to S-8) and are mandatory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "imageId", "rootOrder", "nodes"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "imageId": { "$ref": "#/$defs/id" },
+    "rootOrder": {
+      "description": "Top-level node IDs in z-order: later entries are drawn on top.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "nodes": {
+      "description": "All nodes keyed by their ID.",
+      "type": "object",
+      "maxProperties": 20000,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/node" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "nullableId": {
+      "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+    },
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [{ "type": "number" }, { "type": "number" }]
+    },
+    "attributes": {
+      "description": "Typed per-class attributes. Day-1 clients write an empty object.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "boolean" },
+          { "type": "number" },
+          { "type": "string", "maxLength": 1000 }
+        ]
+      }
+    },
+    "name": { "type": "string", "maxLength": 256 },
+    "notes": { "type": "string", "maxLength": 4000 },
+    "node": {
+      "oneOf": [{ "$ref": "#/$defs/group" }, { "$ref": "#/$defs/region" }]
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "parentId", "children", "name", "labelId", "attributes", "notes", "visible", "locked"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "group" },
+        "parentId": { "$ref": "#/$defs/nullableId" },
+        "children": {
+          "description": "Child node IDs in z-order: later entries are drawn on top.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "name": { "$ref": "#/$defs/name" },
+        "labelId": { "$ref": "#/$defs/nullableId" },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "visible": { "type": "boolean" },
+        "locked": { "type": "boolean" }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "parentId", "geometry", "name", "labelId", "attributes", "notes", "visible", "locked"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "region" },
+        "parentId": { "$ref": "#/$defs/nullableId" },
+        "geometry": { "$ref": "#/$defs/geometry" },
+        "name": { "$ref": "#/$defs/name" },
+        "labelId": { "$ref": "#/$defs/nullableId" },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "visible": { "type": "boolean" },
+        "locked": { "type": "boolean" }
+      }
+    },
+    "geometry": {
+      "oneOf": [
+        { "$ref": "#/$defs/rect" },
+        { "$ref": "#/$defs/circle" },
+        { "$ref": "#/$defs/ellipse" },
+        { "$ref": "#/$defs/polygon" },
+        { "$ref": "#/$defs/polyline" },
+        { "$ref": "#/$defs/pointShape" }
+      ]
+    },
+    "rotation": {
+      "description": "Degrees, clockwise on screen (y axis points down), around the shape center. Normalized to [0, 360).",
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "x", "y", "width", "height", "rotation"],
+      "properties": {
+        "kind": { "const": "rect" },
+        "x": { "type": "number", "description": "Left edge of the unrotated rectangle." },
+        "y": { "type": "number", "description": "Top edge of the unrotated rectangle." },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "rotation": { "$ref": "#/$defs/rotation" }
+      }
+    },
+    "circle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "cx", "cy", "r"],
+      "properties": {
+        "kind": { "const": "circle" },
+        "cx": { "type": "number" },
+        "cy": { "type": "number" },
+        "r": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "ellipse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "cx", "cy", "rx", "ry", "rotation"],
+      "properties": {
+        "kind": { "const": "ellipse" },
+        "cx": { "type": "number" },
+        "cy": { "type": "number" },
+        "rx": { "type": "number", "exclusiveMinimum": 0 },
+        "ry": { "type": "number", "exclusiveMinimum": 0 },
+        "rotation": { "$ref": "#/$defs/rotation" }
+      }
+    },
+    "polygon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "points"],
+      "properties": {
+        "kind": { "const": "polygon" },
+        "points": {
+          "description": "Vertices in order; the polygon is implicitly closed (do not repeat the first point).",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 100000,
+          "items": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "polyline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "points"],
+      "properties": {
+        "kind": { "const": "polyline" },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 100000,
+          "items": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "pointShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "x", "y"],
+      "properties": {
+        "kind": { "const": "point" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    }
+  }
+}
