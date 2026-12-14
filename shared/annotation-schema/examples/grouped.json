@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "imageId": "0193b3f0-6c1e-7a52-9d4e-2f8b1c0a9e11",
+  "rootOrder": ["g1", "r3"],
+  "nodes": {
+    "g1": {
+      "id": "g1", "type": "group", "parentId": null, "children": ["r1", "r2"],
+      "name": "Person A", "labelId": "lbl-person", "attributes": {}, "notes": "",
+      "visible": true, "locked": false
+    },
+    "r1": {
+      "id": "r1", "type": "region", "parentId": "g1",
+      "geometry": { "kind": "rect", "x": 120.5, "y": 88, "width": 64, "height": 70.25, "rotation": 0 },
+      "name": "head", "labelId": "lbl-head", "attributes": {}, "notes": "",
+      "visible": true, "locked": false
+    },
+    "r2": {
+      "id": "r2", "type": "region", "parentId": "g1",
+      "geometry": { "kind": "polygon", "points": [[130, 160], [190, 162], [185, 300], [128, 298]] },
+      "name": "torso", "labelId": "lbl-torso", "attributes": {}, "notes": "",
+      "visible": true, "locked": false
+    },
+    "r3": {
+      "id": "r3", "type": "region", "parentId": null,
+      "geometry": { "kind": "circle", "cx": 400, "cy": 210, "r": 18.5 },
+      "name": "", "labelId": null, "attributes": {}, "notes": "",
+      "visible": true, "locked": false
+    }
+  }
+}
